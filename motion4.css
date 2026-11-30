@@ -1,0 +1,15 @@
+/* Portfolio experimental interaction layer — restrained, accessible, desktop-first */
+:root{--mx:50vw;--my:50vh;--scroll-tone:0;--cursor-size:28px}
+body{background:color-mix(in srgb,var(--deep) 94%,var(--gold) calc(var(--scroll-tone)*6%)));transition:background-color .45s ease}
+.co-hero{isolation:isolate}
+.co-hero .hero-bg{background:radial-gradient(ellipse at var(--mx) var(--my),rgba(229,166,83,.13),transparent 28%),radial-gradient(ellipse at 75% 42%,#184154 0%,#062b3e 31%,#00283b 61%,#001923 100%);transition:background .25s ease}
+.co-hero:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(115deg,transparent 35%,rgba(229,166,83,.04),transparent 70%);mix-blend-mode:screen}
+.co-visual img,.co-visual figure,.co-visual>*{transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.co-visual{transform:translate3d(var(--visual-x,0),var(--visual-y,0),0);transition:transform .3s ease-out}
+.co-copy .ln .li{will-change:transform,opacity}
+.x-cursor{position:fixed;left:0;top:0;width:var(--cursor-size);height:var(--cursor-size);border:1px solid rgba(229,166,83,.8);border-radius:50%;z-index:9999;pointer-events:none;transform:translate(-50%,-50%);opacity:0;mix-blend-mode:difference;transition:width .25s,height .25s,background .25s,opacity .2s;display:grid;place-items:center;color:#071c26;font:700 8px Manrope,sans-serif;letter-spacing:.08em}
+.x-cursor.on{opacity:1}.x-cursor.hover{width:68px;height:68px;background:rgba(229,166,83,.9);border-color:transparent}.x-cursor.hover:after{content:attr(data-label)}
+.x-reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}.x-reveal.x-in{opacity:1;transform:none}
+.project-card{transform-style:preserve-3d;will-change:transform}.project-card.x-tilt{transition:transform .16s ease-out,border-color .35s}
+@media(pointer:coarse),(max-width:800px){.x-cursor{display:none!important}.co-hero .hero-bg{background:radial-gradient(ellipse at 70% 42%,#184154 0%,#062b3e 31%,#00283b 61%,#001923 100%)}.project-card.x-tilt{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.x-reveal{opacity:1;transform:none;transition:none}.x-cursor{display:none!important}body,.co-visual,.project-card{transition:none!important}}

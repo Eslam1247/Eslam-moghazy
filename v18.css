@@ -1,0 +1,49 @@
+/* V18: home polish: readable name, hero proof + CTAs, trust strip, richer project cards, magnetic buttons */
+.m-title .mo{font-family:inherit!important;font-style:normal!important}
+.m-title .ml span{white-space:nowrap;letter-spacing:-.03em}
+.m-title .ml:first-child span{word-spacing:.08em}
+
+.hero-copy{font-size:clamp(18px,1.7vw,25px)!important;line-height:1.45!important;max-width:30ch!important;color:var(--ink)!important}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.v18-ghost{display:inline-flex;align-items:center;gap:8px;padding:15px 24px;border-radius:999px;border:1px solid var(--rule);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;backdrop-filter:blur(6px);transition:border-color .25s,background .25s,transform .25s}
+.v18-ghost:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+
+/* buttons: arrow nudge + shine */
+.gold-btn,.v18-ghost{position:relative;overflow:hidden}
+.gold-btn span,.v18-ghost span{display:inline-block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.gold-btn:hover span,.v18-ghost:hover span{transform:translate(3px,3px)}
+.v18-ghost:hover span{transform:translate(3px,-3px)}
+.gold-btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s ease}
+.gold-btn:hover::after{left:130%}
+[data-mag]{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+
+/* trust strip */
+.v18-proof{position:relative;z-index:2;padding:clamp(28px,4vw,56px) clamp(18px,6vw,84px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px)}
+.v18-proof-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,3vw,40px);max-width:1240px;margin:0 auto}
+.v18-stat{border-left:1px solid var(--rule);padding-left:clamp(12px,2vw,24px)}
+.v18-stat:first-child{border-left:0;padding-left:0}
+.v18-stat b{display:block;font-size:clamp(38px,5.4vw,76px);line-height:1;letter-spacing:-.04em;color:var(--ink);font-weight:600}
+.v18-stat b i{font-style:normal;color:var(--accent)}
+.v18-stat span{display:block;margin-top:8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.v18-tools{display:flex;flex-wrap:wrap;gap:10px 22px;max-width:1240px;margin:clamp(22px,3vw,36px) auto 0;padding-top:20px;border-top:1px solid var(--rule);align-items:center;color:var(--ink3);font-size:13px}
+.v18-tools em{font-style:normal;letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:var(--accent);margin-right:6px}
+.v18-tools span{color:var(--ink2);font-weight:600;font-size:14px}
+@media(max-width:760px){.v18-proof-grid{grid-template-columns:1fr 1fr;row-gap:24px}.v18-stat:nth-child(3){border-left:0;padding-left:0}}
+
+/* project cards */
+html body .project-card{--mx:50%;--my:50%;position:relative;overflow:hidden}
+html body .project-card::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 22%,transparent),transparent 62%)}
+html body .project-card:hover::before{opacity:1}
+html body .project-card .cover{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+html body .project-card:hover .cover{transform:scale(1.06)}
+.v18-pr{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .35s;opacity:0;margin-top:0}
+.v18-pr>div{overflow:hidden;min-height:0}
+html body .project-card:hover .v18-pr,html body .project-card:focus-visible .v18-pr{grid-template-rows:1fr;opacity:1;margin-top:12px}
+.v18-pr p{margin:0 0 6px!important;font-size:13px!important;line-height:1.4!important;color:var(--ink2)!important}
+.v18-pr p b{display:inline-block;min-width:68px;color:var(--accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+@media(hover:none){.v18-pr{grid-template-rows:1fr;opacity:1;margin-top:12px}}
+
+/* find-me panel */
+.orbit-links a i{font-style:normal}
+@media(prefers-reduced-motion:reduce){.gold-btn::after{display:none}.v18-pr{transition:none}html body .project-card .cover{transition:none}}
+html body .project-card:hover .project-info h3,html body .project-card:hover .project-info p{text-shadow:0 2px 14px rgba(2,7,17,.85)}

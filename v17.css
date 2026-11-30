@@ -1,0 +1,66 @@
+/* V17: centred case layout, fixed hero, IA + user flow + research blocks */
+html body .cs-shell #caseContent>.v7-case{margin-left:auto!important;margin-right:auto!important;max-width:1240px}
+
+/* Hero: side screens keep one fixed shape, so a long scrolling export can never stretch the row */
+html body .v7-case .v7-hero{grid-template-columns:minmax(0,.55fr) minmax(0,2.3fr) minmax(0,.55fr);align-items:center;gap:clamp(12px,2vw,28px)}
+html body .v7-case .v7-hero .v7-side{position:relative;aspect-ratio:9/18!important;height:auto;min-height:0;align-self:center;border-radius:18px;overflow:hidden;background:#fff}
+html body .v7-case .v7-hero .v7-side img{position:absolute;inset:0;width:100%;height:100%!important;object-fit:cover;object-position:top center}
+html body .v7-case .v7-hero.is-web .v7-side{aspect-ratio:4/5!important}
+html body .v7-case .v7-hero .v7-stage{align-self:center}
+html body .v7-case .v7-hero.solo{grid-template-columns:1fr}
+@media(max-width:1000px){html body .v7-case .v7-hero .v7-side{aspect-ratio:3/4!important}}
+
+/* New blocks */
+.v17-sec{margin:clamp(56px,8vw,96px) 0 0}
+.v17-sec>header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:end;border-top:1px solid var(--rule);padding-top:22px;margin-bottom:28px}
+.v17-sec>header h2{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em}
+.v17-sec>header p{margin:0;color:var(--ink2);max-width:52ch;font-size:15px;line-height:1.55}
+.v17-tag{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+@media(max-width:800px){.v17-sec>header{grid-template-columns:1fr}}
+
+/* IA tree */
+.v17-ia-root{display:flex;flex-direction:column;align-items:center;margin-bottom:0}
+.v17-ia-root b{display:inline-block;padding:12px 26px;border-radius:999px;background:var(--ca,var(--accent));color:#0b0b0b;font-size:16px;letter-spacing:-.01em}
+.v17-ia-root small{margin-top:8px;color:var(--ink3);font-size:12px}
+.v17-ia-root::after{content:"";width:1px;height:26px;background:var(--rule);margin-top:10px}
+.v17-ia-grid{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:14px;padding-top:26px}
+.v17-ia-b{position:relative;border:1px solid var(--rule);border-radius:16px;padding:16px 16px 14px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.v17-ia-b::before{content:"";position:absolute;top:-26px;left:50%;width:1px;height:26px;background:var(--rule)}
+.v17-ia-b::after{content:"";position:absolute;top:-26px;left:-8px;right:-8px;height:1px;background:var(--rule)}
+.v17-ia-b:first-child::after{left:50%}.v17-ia-b:last-child::after{right:50%}
+.v17-ia-b h3{margin:0 0 10px;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.v17-ia-b h3 i{font-style:normal;font-size:11px;color:var(--accent);letter-spacing:.1em}
+.v17-ia-b ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.v17-ia-b li{font-size:13px;color:var(--ink2);padding:7px 10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 5%,transparent);line-height:1.25}
+
+/* User flow */
+.v17-lane{margin-bottom:26px}
+.v17-lane>h3{margin:0 0 12px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:10px}
+.v17-lane>h3::after{content:"";flex:1;height:1px;background:var(--rule)}
+.v17-steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,200px);gap:0;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:thin}
+.v17-step{margin:0;padding-right:40px;min-width:0}
+
+.v17-fr{position:relative}
+.v17-shot{display:block;width:100%;aspect-ratio:9/18;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--rule);background:#fff;position:relative;box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
+.v17-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;cursor:zoom-in}
+.v17-arr{position:absolute;right:-34px;top:50%;width:28px;margin-top:-12px;text-align:center;color:var(--accent);font-size:18px;font-style:normal;line-height:24px}
+.v17-step:last-child .v17-arr{display:none}
+.v17-step b{display:block;margin-top:12px;font-size:14px;color:var(--ink);line-height:1.25}
+.v17-step em{font-style:normal;font-size:11px;color:var(--accent);letter-spacing:.1em}
+.v17-flow.is-web .v17-steps{grid-auto-columns:minmax(230px,300px)}
+.v17-flow.is-web .v17-shot{aspect-ratio:16/10}
+
+/* Research plan */
+.v17-rs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.v17-rs>div{border:1px solid var(--rule);border-radius:16px;padding:18px 18px 8px}
+.v17-rs h3{margin:0 0 12px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.v17-rs ul{margin:0;padding:0;list-style:none}
+.v17-rs li{font-size:14px;line-height:1.5;color:var(--ink2);padding:10px 0;border-top:1px solid var(--rule)}
+.v17-rs li:first-child{border-top:0;padding-top:0}
+.v17-note{margin-top:14px;font-size:12.5px;color:var(--ink3)}
+@media(max-width:900px){.v17-rs{grid-template-columns:1fr}}
+
+/* Real reviews (only shown when you add them) */
+.v17-rev{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.v17-rev blockquote{margin:0;padding:20px;border:1px solid var(--rule);border-radius:16px;font-size:16px;line-height:1.5;color:var(--ink)}
+.v17-rev cite{display:block;margin-top:12px;font-style:normal;font-size:12px;color:var(--ink3)}

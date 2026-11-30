@@ -1,152 +1,250 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const pages = [...document.querySelectorAll(".page")];
-    const progressBar = document.getElementById("progress-bar-fill");
-    const currentPageEl = document.getElementById("current-page-num");
-    const totalPageEl = document.getElementById("total-page-num");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const book = document.getElementById("book");
+/* ============ SITE SETTINGS: edit this one object ============
+   Leave a value empty and that part simply does not appear. */
+const site={
+  company:'Islam Moghazy',  // name used in the marquee
+  handle:'@ismoghazy',      // shown in the facts bar and contact row
+  productsShipped:'',       // e.g. '12 apps & sites' (only a real number)
+  whatsapp:'201017425527',              // digits with country code, e.g. '201000000000' -> WhatsApp link
+  phone:'',                 // e.g. '+20 100 000 0000'
+  socials:[{label:'YouTube',url:'https://www.youtube.com/@ismoghazy'},{label:'Facebook',url:'https://www.facebook.com/uxperia/'},{label:'Instagram',url:'https://www.instagram.com/ismoghazy/'}],               // [{label:'GitHub', url:'https://...'}]
+  certificates:[],          // [{title:'...', issuer:'...', date:'2025', image:'assets/certs/x.webp'}]
+  photo:'assets/photo.webp', // hero portrait                // e.g. 'assets/eslam.jpg' -> your portrait in the hero (square or 4:5 works best)
+  location:'', timezone:'', // e.g. 'Cairo' and 'Africa/Cairo' -> live local clock (only if you set both)
+  experience:'3+ years',            // e.g. '6+ years' (only a real number)
+  email:'eslammoghazy02@gmail.com',                 // e.g. 'you@domain.com'  -> replaces every mailto link
+  mainSite:'',              // e.g. 'https://yoursite.com' -> "Back to my main site" links
+  linkedin:'https://www.linkedin.com/in/eslammoghazyux1/', behance:'',  // full profile URLs
+  cv:'',                    // e.g. 'assets/Eslam-Moghazy-CV.pdf' -> adds a Download CV link
+  available:false,          // true shows an "Available for new work" badge (only if it is true!)
+  availableText:'Available for new work',
+  now:'',                   // e.g. 'Researching accessibility in banking apps' -> a "Now" line in the hero
+  testimonials:[{quote:'Praised the attention to small details that significantly boosted the final result.',name:'Zeinab L Haddad',role:'Beauty Creator'},{quote:'One of the most dedicated researchers I have collaborated with. He digs deep, validates insights and decides from real user understanding.',name:'Yousef Orabi',role:'Senior Software Engineer'}],          // [{quote:'...', name:'Full name', role:'Role, Company'}]  (real, with permission)
+  analytics:null            // {domain:'yourdomain.com'} -> privacy-friendly Plausible analytics
+};
+const projects=[{id:"tagmoi",name:"TagMoi",category:"Social profiles · Mobile app",tags:["product", "ux", "ui"],desc:"One tap shares the right profile: personal, business or public, all in one app.",type:"Mobile app",kind:"App",disc:["design"],glow:"#2a1b6e",screen:"#080716",text:"#c8ff3d",accent:"#7c5cff",cover:'assets/projects/tagmoi/cover.webp',duration:'',role:"Product design · UX/UI",challenge:"People need to share different sides of themselves, such as a personal card, a business profile or medical info, without juggling many links and tools.",insight:"Every profile has its own tags, links and highlights, so one account can serve many audiences without mixing them.",solution:"Multiple profiles (public, business, personal), a link store, QR and catalog, offers and coupons, chat and groups, stories, insights and privacy settings, plus six colour themes for every profile.",flow:["Onboarding", "Profiles", "Tools & links", "Chat & stories"]},
+{id:"tabibak",name:"Tabibak",category:"Telehealth · Arabic app",tags:["product", "ux", "ui"],desc:"An Arabic app to find top-rated doctors, book a visit and talk to them by chat, voice or video.",type:"Mobile app (Arabic, RTL)",kind:"App",disc:["research", "design"],glow:"#0f9f74",screen:"#032a20",text:"#ffffff",accent:"#a7f3d0",cover:'assets/projects/tabibak/cover.webp',duration:'',role:"Product design · UX/UI",challenge:"Finding a trusted doctor online is hard. People need ratings, specialties and a direct way to talk to the doctor without friction.",insight:"A rating-led doctor list builds trust faster than long profiles, and calls need to feel as simple as a phone call.",solution:"A calm teal palette and a card-based doctor list with ratings, booking with time slots, payment options, voice and video calls, chat with attachments, a map of nearby doctors and reviews, all designed right-to-left.",flow:["Home", "Find a doctor", "Book & pay", "Call or chat"]},
+{id:"nursy",name:"Nursy",category:"Healthcare · Mobile app",tags:["product", "ux", "ui"],desc:"A home-nursing app that connects patients with nurses, from booking to payment and chat.",type:"Mobile app (patient + nurse)",kind:"App",disc:["research", "design"],glow:"#0b74c9",screen:"#072a52",text:"#ffffff",accent:"#7fd1ff",cover:'assets/projects/nursy/cover.webp',duration:'',role:"Product design · UX/UI",challenge:"Booking care at home needs trust. Patients must find the right nurse and pay without confusion, while nurses need a clear way to manage requests, invoices and history.",insight:"Two audiences, one product: the patient flow stays reassuring and short, the nurse flow stays organised and fast.",solution:"Role-based sign-up, a service order that supports on-the-spot or scheduled visits, a live map of nearby nurses, checkout and receipt, in-app chat, reviews, order history and an emergency call button.",flow:["Sign up", "Order service", "Track nurse", "Pay & review"]},
+{id:"food",name:"What's The Food",category:"Food delivery · Mobile app",tags:["product", "ux", "ui"],desc:"A food and grocery delivery app built around ratings, flexible payment and orders you can schedule for any day.",type:"Mobile app · Android & iOS",kind:"App",disc:["research", "design"],glow:"#c8241b",screen:"#260504",text:"#fff1ee",accent:"#ff6b5b",cover:'assets/projects/food/cover.webp',duration:'',role:"UX research · UX/UI",challenge:"The market had gaps: not every area was covered, customers could not rate the food, and there was no way to order for a different day.",insight:"People want to pay safely, trust the ratings and get the order at the time they choose. Many use the phone at night, so a comfortable dark mode matters.",solution:"Full-area coverage, food ratings and comments, a scheduled order with date and time, search by voice, dark mode, several payment methods (card, cash, Vodafone Cash) and notifications.",flow:["Splash", "Login or guest", "Category", "Item details", "Basket", "Payment", "Order placed"]},
+{id:"cabank",name:"CaBank",category:"Banking · Mobile app",tags:["product", "ui"],desc:"A mobile banking app for everyday money: cards, transfers, bills, savings and exchange rates.",type:"Mobile app",kind:"App",disc:["design"],glow:"#3a2bb5",screen:"#0c0833",text:"#eef0ff",accent:"#ffb020",cover:'assets/projects/cabank/cover.webp',duration:'',role:"Product design · UX/UI",challenge:"People open a banking app for a few repeat tasks: check the card, send money, pay a bill. Anything slower than that feels risky.",insight:"Clear steps and a confirmation before every payment build confidence more than extra features do.",solution:"A deep-blue home screen with quick actions for the nine most common tasks, step-by-step transfer and bill flows with confirmation, card and account management, savings deposits, exchange and interest rates, and branch search.",flow:["Sign in", "Home", "Transfer", "Confirm", "Success"]},
+{id:"moneysave",name:"Money Save",category:"Fintech · Mobile app",tags:["product", "ui"],desc:"A fintech app for managing your card, payments and savings, secured with PIN and Face ID.",type:"Mobile app",kind:"App",disc:["design"],glow:"#556f2a",screen:"#151c08",text:"#f3f7e6",accent:"#b9dc4e",cover:'assets/projects/moneysave/cover.webp',duration:'',role:"Product design · UX/UI",challenge:"Cards, transfers and subscriptions usually live in separate places. People want to see their money and control it from one screen.",insight:"Security should feel quick, not heavy: a PIN or Face ID at the door, then clear controls inside.",solution:"PIN and Face ID login, a card screen with subscription, limits and temporary block, transfers with saved recipients, notifications, receipts, achievements and a map of points to withdraw cash.",flow:["Onboarding", "PIN / Face ID", "Account", "Transfer", "Receipt"]},
+{id:"adl",name:"Al-Mizan",category:"Legal · Arabic website",tags:["ui", "product"],desc:"الميزان: a premium Arabic website for a law office, with services, lawyers and online booking.",type:"Responsive website (desktop)",kind:"Website",disc:["design"],glow:"#0f4a37",screen:"#061c15",text:"#f4efe4",accent:"#c9a24a",cover:'assets/projects/adl/cover.webp',duration:'',role:"UI design · Art direction",challenge:"Law clients look for credibility first. The site must feel established and calm, in Arabic, and make booking a consultation easy.",insight:"Midnight navy and antique gold carry authority and calm, while generous spacing keeps long Arabic text readable.",solution:"Home, services, lawyer profiles, a four-step booking flow with confirmation, contact, a blog, a client account and case tracking.",flow:["Home", "Services & lawyers", "Booking", "Case tracking"]},
+{id:"finsweet",name:"Finsweet Blog",category:"Blog · Website design",tags:["ui"],desc:"A responsive blog website design: home, posts, authors, categories and a complete style guide.",type:"Responsive website",kind:"Website",disc:["design"],glow:"#2d2a6b",screen:"#0a0b1f",text:"#f5f2ff",accent:"#ffc93c",cover:'assets/projects/finsweet/cover.webp',duration:'',role:"UI design",challenge:"A blog has to make reading effortless and still bring people back to subscribe.",insight:"A calm reading column, clear categories and one newsletter prompt in every footer do more than extra widgets.",solution:"A clean reading layout in navy, yellow and teal, clear categories and tags, author pages, a newsletter signup in every footer, and a style guide covering type, colour and buttons.",flow:["Home", "Blog", "Post", "Author", "Contact"]},
+{id:"book",name:"Book App",category:"Reading · E-book & audiobook",tags:["ux", "product"],desc:"UX research and strategy for an e-book and audiobook app with a reading community.",type:"UX case study",kind:"Research",disc:["research"],glow:"#7a1620",screen:"#1b0408",text:"#fff0f0",accent:"#f4a3a3",cover:'assets/projects/book/cover.webp',duration:'',role:"UX research · UX/UI",challenge:"People complain about the quality and price of printed books, about paying online, and about having no community to share their reading with.",insight:"Readers keep reading when they have motivation: progress, a community around each book, and a comfortable dark mode.",solution:"One place for e-books and audiobooks, a community around each book, saved progress and dark mode for comfortable reading.",flow:["Onboarding", "Browse books", "Buy or listen", "Community"]}
+];
+const DISC={research:'UX Research',design:'Product Design'};
+const DISC_TXT={design:'Research, UX and UI for apps, websites and dashboards.',web:'Senior-level websites and web apps, built to last.',software:'Senior-level systems, APIs and platforms behind the product.'};
+const KIND={};
+projects.forEach(p=>{p.disc=p.disc||(p.id==='sehhaty'?['research','design']:['design']);p.kind=p.kind||KIND[p.id]||'';if(p.id in KIND&&p.status===undefined)p.status='Concept · No client metrics';p.glow=p.glow||'#e5a653';p.screen=p.screen||'#0e1a20';p.text=p.text||'#f2eee4';p.accent=p.accent||'#e5a653'});
+/* NEW PROJECT TEMPLATE (copy into the projects array above):
+{id:'my-app',name:'My App',category:'Fintech',kind:'App',disc:['design','web'],desc:'One line about it.',type:'Mobile app',role:'Design + engineering',duration:'3 months',tools:'Figma, React Native',status:'Shipped',result:'A real, verifiable result',
+ cover:'assets/projects/my-app/cover.webp',links:[{label:'Live site',url:'https://...'},{label:'Repository',url:'https://...'}],
+ challenge:'The problem',insight:'What you learned',solution:'How you solved it',
+ blocks:[{type:'video',src:'assets/projects/my-app/demo.mp4'},{type:'phones',images:[...]},{type:'embed',src:'https://...'},{type:'stack',groups:[{name:'Frontend',items:['React']}]},{type:'code',title:'file.ts',code:'...'}]}
+ disc ids: 'design' | 'web' | 'software'   kind: 'App' | 'Website' | 'Dashboard' | 'UI/UX' */
+/* OPTIONAL per-project fields (add inside a project object above):
+   cover:'assets/projects/qayd/cover.webp', video:'assets/projects/qayd/demo.mp4', poster:'assets/projects/qayd/poster.webp',
+   gallery:['assets/projects/qayd/1.webp', ...], myRole:'what I did', decision:'the hard call I made', outcome:'only real, verifiable results', status:'Concept' */
 
-    const isMobile = window.matchMedia("(max-width: 768px), (pointer: coarse)").matches;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // --- 1. Cinematic Preloader ---
-    const preloader = document.getElementById('preloader');
-    const cinematicTexts = document.querySelectorAll('.cinematic-text');
-    
-    cinematicTexts.forEach((text, index) => {
-        setTimeout(() => {
-            text.classList.add('animate-cinema');
-        }, index * 400); 
-    });
+/* Preview mode: open index.html?demo to see the project page filled with sample media (not shipped by default). */
+if(location.search.includes('demo')){const shot=(w,h,t,c)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="${c}"/><rect x="${w*.08}" y="${h*.08}" width="${w*.84}" height="${h*.84}" rx="18" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><text x="50%" y="50%" fill="#fff" fill-opacity=".8" font-family="sans-serif" font-size="${Math.round(w/22)}" text-anchor="middle">${t}</text></svg>`);const ph=(t,c)=>shot(800,1736,t,c),wd=(t,c)=>shot(1600,1000,t,c);Object.assign(projects[0],{blocks:[{type:'video',caption:'Sample video slot · drop your 15–30s prototype here'},{type:'full',src:wd('Sample · full-bleed screen','#16475c'),caption:'Full-width screen'},{type:'phones',images:[ph('Onboarding','#8a5a12'),ph('Home','#2b6b82'),ph('Transfer','#5b3a14'),ph('Cards','#16475c'),ph('Activity','#7a4a2a')],caption:'Drag to browse the mobile flow'},{type:'browser',src:wd('Sample · desktop view','#244e63'),url:'qayd.app/overview'},{type:'compare',before:wd('Before','#5b3a14'),after:wd('After','#16475c'),caption:'Drag the handle to compare'},{type:'grid',cols:3,images:[ph('A','#2b6b82'),ph('B','#8a5a12'),ph('C','#16475c')]},{type:'split',title:'A detail worth showing',text:'Sample text: explain one design decision next to the screen that shows it.',src:wd('Sample · detail','#6a3f18')},{type:'quote',text:'Sample quote: one line that captures the idea behind the design.',by:'Sample attribution'}],gallery:[shot(1600,900,'Sample screen · wide','#16475c'),shot(800,1200,'Sample · mobile','#8a5a12'),shot(800,1200,'Sample · mobile','#2b6b82'),shot(1600,900,'Sample screen · wide','#5b3a14')],myRole:'Sample text: what you personally did on this project goes here.',decision:'Sample text: the hard call you made, and why.'})}
+if(location.search.includes('demo'))projects.push({id:'demo-web',name:'Sample Web App',category:'Web development',kind:'Website',disc:['design'],desc:'Sample project: a production web app, from architecture to launch.',type:'Web application',role:'Design + engineering',duration:'3 months',tools:'TypeScript · React · Node',status:'Shipped',result:'Sample result goes here',glow:'#4ad991',accent:'#4ad991',challenge:'Sample text: the problem and who it was for.',solution:'Sample text: how you designed and built it.',links:[{label:'Live site',url:'#'},{label:'Repository',url:'#'}],blocks:[{type:'embed',srcdoc:'<body style="font-family:sans-serif;margin:0;display:grid;place-items:center;height:100vh;background:#0e1a20;color:#f2eee4"><h1>Sample live preview</h1></body>'},{type:'stack',groups:[{name:'Frontend',items:['React','TypeScript']},{name:'Backend',items:['Node','PostgreSQL']}]},{type:'code',title:'example.ts',code:'export const ship = (idea) => design(idea).build().launch();'},{type:'stats',items:[{n:'00',l:'Sample metric'}]}]});
+const grid=document.getElementById('projectGrid');
+function media(p){if(!p.cover)return p.visual?visual(p):`<div class="mono">${p.name.charAt(0)}</div>`;return `<div class="cover-wrap"><img class="cover" src="${p.cover}" alt="${p.name} cover" loading="lazy">${p.video?`<video class="hover-video" muted loop playsinline preload="none" data-src="${p.video}" ${p.poster?`poster="${p.poster}"`:''}></video>`:''}</div>`}
+function extras(p){let o='';if(p.video)o+=`<section class="case-block"><span class="eyebrow">IN MOTION</span><h2>Prototype walkthrough</h2><video class="case-video" src="${p.video}" ${p.poster?`poster="${p.poster}"`:''} muted loop playsinline controls preload="metadata"></video></section>`;
+if(p.myRole)o+=`<section class="case-block"><span class="eyebrow">MY ROLE</span><h2>What I did</h2><p>${p.myRole}</p></section>`;
+if(p.decision)o+=`<section class="case-block"><span class="eyebrow">THE DECISION</span><h2>The call that shaped it</h2><p>${p.decision}</p></section>`;
+if(p.gallery&&p.gallery.length)o+=`<section class="case-block"><span class="eyebrow">THE SCREENS</span><h2>Gallery</h2><div class="gal">${p.gallery.map((g,i)=>`<img src="${g}" alt="${p.name} screen ${i+1}" loading="lazy" data-i="${i}">`).join('')}</div></section>`;
+if(p.outcome)o+=`<section class="case-block"><span class="eyebrow">THE OUTCOME</span><h2>What happened</h2><p>${p.outcome}</p></section>`;return o}
+function visual(p,large=false){if(p.visual==='food')return `<div class="visual-art visual-food"><div class="food-orb"></div><div class="food-orb" style="position:absolute;width:18px;height:18px;left:35%;top:22%;background:#f7c34d"></div><div class="food-orb" style="position:absolute;width:12px;height:12px;right:25%;bottom:30%;background:#f3e09b"></div></div>`;
+if(p.visual==='commerce')return `<div class="visual-art visual-commerce"><div class="product-box">Z.</div></div>`;
+if(p.visual==='health')return `<div class="visual-art visual-health"><div class="health-orb">＋</div></div>`;
+if(p.visual==='dashboard')return `<div class="visual-art visual-dashboard"><div class="dash"><div class="dash-head"></div><div class="dash-bars"><i style="--h:48%"></i><i style="--h:75%"></i><i style="--h:62%"></i><i style="--h:92%"></i><i style="--h:55%"></i><i style="--h:82%"></i></div><div class="dash-line"></div></div></div>`;
+return `<div class="visual-art"><div class="device"><div class="screen" style="--screen-bg:${p.screen};--screen-text:${p.text};--screen-accent:${p.accent}"><div class="screen-top"></div><div class="screen-title">${p.name}</div><div class="screen-sub">Good afternoon</div><div class="screen-block"></div><div class="screen-row"><div class="screen-block small"></div><div class="screen-block small"></div></div><div class="screen-block"></div></div></div></div>`}
+function card(p){return `<article class="project-card reveal" tabindex="0" role="button" aria-label="Open ${p.name} project" data-tags="${p.disc.join(' ')}" data-id="${p.id}" style="--project-glow:${p.glow}"><div class="project-visual">${media(p)}</div><div class="project-info"><div><div class="category">${p.kind?p.kind+' · ':''}${p.category}</div><h3>${p.name}</h3><p>${p.desc}</p></div><div class="project-arrow">↗</div></div></article>`}
+grid.innerHTML=projects.map(card).join('');
+const reelEl=document.getElementById('reel');if(reelEl){const tile=(p,i)=>`<article class="reel-tile" tabindex="0" role="button" aria-label="Open ${p.name} project" data-id="${p.id}">${p.cover?`<img class="reel-img" src="${p.cover}" alt="">`:`<div class="case-art" style="--casebg:${p.screen}">${p.visual?visual(p):`<span class="mono">${p.name.charAt(0)}</span>`}</div>`}<div class="reel-cap"><span>${String(i+1).padStart(2,'0')}</span><b>${p.name}</b><small>${p.category}</small></div></article>`;const set=projects.map(tile).join('');reelEl.innerHTML=`<div class="reel-track">${set}${set}</div>`;reelEl.addEventListener('click',e=>{const t=e.target.closest('.reel-tile');if(t)openCase(projects.find(p=>p.id===t.dataset.id),e)});const dEl=document.createElement('div');dEl.className='disc';dEl.innerHTML=Object.keys(DISC).map((k,i)=>`<button data-d="${k}"><span>0${i+1}</span><b>${DISC[k]}</b><small>${DISC_TXT[k]}</small></button>`).join('');reelEl.before(dEl);dEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.getElementById('projects').scrollIntoView({behavior:'smooth'});const f=document.querySelector(`.filter[data-filter="${b.dataset.d}"]`);if(f)f.click()})}
+const caseModal=document.getElementById('caseModal'),caseContent=document.getElementById('caseContent');
+function flowHtml(p){return p.flow.map((step,i)=>'<span>'+step+'</span>'+ (i<p.flow.length-1?'<i>→</i>':'')).join('')}
 
-    setTimeout(() => {
-        preloader.style.opacity = '0';
-        setTimeout(() => {
-            preloader.style.visibility = 'hidden';
-        }, 1000);
-    }, 3500);
+/* Visual blocks for the project page. Add p.blocks=[{type:'video',src,poster,caption},{type:'full',src},{type:'grid',images:[],cols:3},{type:'phones',images:[]},{type:'browser',src,url},{type:'compare',before,after},{type:'split',title,text,src,flip:true},{type:'quote',text,by},{type:'stats',items:[{n,l}]},{type:'palette',colors:[{hex,name}]},{type:'steps',items:[{t,d}]}] */
+function blk(b,p){const cap=b.caption?`<figcaption>${b.caption}</figcaption>`:'';const im=(s,a)=>`<img src="${s}" alt="${a||p.name}" loading="lazy" data-zoom>`;const t=b.type;
+if(t==='video')return `<figure class="cs-b b-video">${b.src?`<video src="${b.src}" ${b.poster?`poster="${b.poster}"`:''} controls playsinline preload="metadata"></video>`:`<div class="vph" ${b.poster?`style="background-image:url('${b.poster}')"`:''}><span>▶</span></div>`}${cap}</figure>`;
+if(t==='full')return `<figure class="cs-b b-full">${im(b.src)}${cap}</figure>`;
+if(t==='grid')return `<figure class="cs-b b-grid c${b.cols||2}">${b.images.map(x=>im(x)).join('')}${cap}</figure>`;
+if(t==='phones')return `<figure class="cs-b b-phones"><div class="strip">${b.images.map(x=>`<div class="ph">${im(x)}</div>`).join('')}</div>${cap}</figure>`;
+if(t==='browser')return `<figure class="cs-b b-browser"><div class="bar"><i></i><i></i><i></i><span>${b.url||p.name.toLowerCase()+'.app'}</span></div>${im(b.src)}${cap}</figure>`;
+if(t==='compare')return `<figure class="cs-b b-compare" style="--x:50%"><img src="${b.after}" alt="After"><img class="top" src="${b.before}" alt="Before"><input type="range" min="0" max="100" value="50" aria-label="Compare before and after"><span class="lab l">${b.beforeLabel||'Before'}</span><span class="lab r">${b.afterLabel||'After'}</span>${cap}</figure>`;
+if(t==='split')return `<div class="cs-b b-split${b.flip?' flip':''}"><div><h3>${b.title||''}</h3><p>${b.text||''}</p></div>${im(b.src)}</div>`;
+if(t==='quote')return `<blockquote class="cs-b b-quote"><p>${b.text}</p>${b.by?`<cite>${b.by}</cite>`:''}</blockquote>`;
+if(t==='stats')return `<div class="cs-b b-stats">${b.items.map(i=>`<div><b>${i.n}</b><span>${i.l}</span></div>`).join('')}</div>`;
+if(t==='palette'){const lum=h=>{const n=parseInt(h.replace('#',''),16);return (.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255};return `<div class="cs-b b-palette"><h3>Colour</h3><div>${b.colors.map(c=>`<div style="background:${c.hex};color:${lum(c.hex)>.55?'#10202a':'#f7f3ea'}"><span>${c.name}</span><b>${c.hex.toUpperCase()}</b></div>`).join('')}</div></div>`}
+if(t==='steps')return `<div class="cs-b b-steps"><h3>The flow, step by step</h3>${b.items.map((i,k)=>`<div><span>${String(k+1).padStart(2,'0')}</span><b>${i.t}</b>${i.d?`<p>${i.d}</p>`:''}</div>`).join('')}</div>`;
+if(t==='embed'){const host=(b.src||'').replace(/^https?:\/\//,'').split('/')[0]||'preview';return `<figure class="cs-b b-embed"><div class="eb-bar"><span class="eb-dots"><i></i><i></i><i></i></span><span class="eb-url">${b.label||host}</span><span class="eb-dev"><button class="on" data-w="100%">Desktop</button><button data-w="820px">Tablet</button><button data-w="390px">Mobile</button></span>${b.src?`<a href="${b.src}" target="_blank" rel="noopener">Open ↗</a>`:''}</div><div class="eb-stage"><iframe loading="lazy" title="${p.name} live preview" ${b.srcdoc?`srcdoc="${String(b.srcdoc).replace(/"/g,'&quot;')}"`:`src="${b.src}"`} sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div><figcaption>${b.caption||'Live preview. If it stays blank, the site blocks embedding, so use “Open”.'}</figcaption></figure>`}
+if(t==='stack')return `<div class="cs-b b-stack"><h3>Stack</h3>${(b.groups||[{name:'',items:b.items||[]}]).map(g=>`<div>${g.name?`<span>${g.name}</span>`:''}<p>${g.items.map(i=>`<b>${i}</b>`).join('')}</p></div>`).join('')}</div>`;
+if(t==='code'){const e=String(b.code||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');return `<figure class="cs-b b-code"><div class="cd-bar"><span>${b.title||b.lang||'code'}</span></div><pre><code>${e}</code></pre>${b.caption?`<figcaption>${b.caption}</figcaption>`:''}</figure>`}
+return ''}
+function defaultBlocks(p){return [{type:'palette',colors:[{hex:p.screen,name:'Surface'},{hex:p.accent,name:'Accent'},{hex:p.text,name:'Text'},{hex:p.glow,name:'Glow'}]}].concat(p.flow?[{type:'steps',items:p.flow.map(t=>({t}))}]:[])}
+let csCur=0;
+let csOpener=null;function csGo(d){openCase(projects[(csCur+d+projects.length)%projects.length])}
+function openCase(p,ev,fromHash){
+const n=projects.length,pad=x=>String(x+1).padStart(2,'0');csCur=projects.indexOf(p);const next=projects[(csCur+1)%n];
+const sh=caseModal.querySelector('.cs-shell');
+const stage=p.video?`<video class="cs-media" src="${p.video}" ${p.poster?`poster="${p.poster}"`:''} controls playsinline preload="metadata"></video>`:p.cover?`<img class="cs-media" src="${p.cover}" alt="${p.name}">`:(p.visual?`<div class="cs-art" style="--casebg:${p.screen}">${visual(p,true)}</div>`:'');
+const flow=(p.flow||[]).map((st,i)=>'<span>'+st+'</span>'+(i<(p.flow||[]).length-1?'<i>→</i>':'')).join('');
+const secs=[];const isConcept=/concept/i.test(p.status||'');
+if(p.challenge)secs.push({id:'brief',label:'Problem',title:'The challenge',html:`<p>${p.challenge}</p>`});
+if(p.insight)secs.push({id:'signal',label:'Insight',title:'What matters to people',html:`<p>${p.insight}</p>${isConcept?'<div class="cs-note">This is a design hypothesis, to be validated through research and usability testing before it is treated as a finding.</div>':''}`});
+if(p.solution)secs.push({id:'response',label:'Approach',title:'How I approached it',html:`<p>${p.solution}</p>${flow?`<div class="cs-flow">${flow}</div>`:''}`});
+if(p.myRole)secs.push({id:'role',label:'My role',title:'What I did',html:`<p>${p.myRole}</p>`});
+if(p.decision)secs.push({id:'decision',label:'The decision',title:'The call that shaped it',html:`<p>${p.decision}</p>`});
+if((p.gallery&&p.gallery.length)||p.visual)secs.push(p.gallery&&p.gallery.length?{id:'screens',label:'The screens',title:'Gallery',html:`<div class="gal">${p.gallery.map((g,i)=>`<img src="${g}" alt="${p.name} screen ${i+1}" loading="lazy" data-zoom>`).join('')}</div><div class="cs-note">Click any image to enlarge.</div>`}:{id:'screens',label:'Visual exploration',title:'Interface direction',html:`<div class="cs-two"><div class="cs-art sm" style="--casebg:${p.screen}">${visual(p)}</div><div class="cs-art sm" style="--casebg:${p.screen}"><div style="max-width:220px;color:${p.text};font-size:12px;line-height:1.8"><div style="height:4px;width:70px;background:${p.accent};margin-bottom:20px"></div><strong style="font-size:22px">${p.name}</strong><p style="opacity:.7">Designed around clarity, context and confident decisions.</p><div style="height:50px;background:${p.accent};opacity:.8;margin-top:18px"></div></div></div></div><div class="cs-note">Visual concept explorations, not final validated product screens.</div>`});
+if(p.outcome)secs.push({id:'outcome',label:'The outcome',title:'What happened',html:`<p>${p.outcome}</p>`});
+const metaRows=[['Discipline',p.disc.map(k=>DISC[k]).join(' · ')],['Type',p.type],['Role',p.role],['Duration',p.duration],['Tools',p.tools],['Status',p.status],['Result',p.result]].filter(r=>r[1]).map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+const blocks=[...(p.blocks||[]),...(p.visual?defaultBlocks(p):[])];const navWork=!blocks.length?'':`<a href="#cs-work" data-s="work"><span>${pad(secs.length)}</span>The work</a>`;const work=!blocks.length?'':`<section class="cs-work" id="cs-work"><div class="cs-work-in"><div class="cs-sec-head"><span>${pad(secs.length)}</span>The work</div><h2>Inside the project</h2><div class="cs-blocks">${blocks.map(b=>blk(b,p)).join('')}</div></div></section>`;
+caseContent.innerHTML=`<section class="cs-hero" style="--cg:${p.glow}"><div class="cs-hero-l"><span class="eyebrow">${p.category}</span><h1>${p.name}</h1><p class="cs-lede">${p.desc}</p>${(p.links||[]).length?`<div class="cs-links">${p.links.map((l,i)=>`<a class="${i?'cs-link2':'gold-btn'}" href="${l.url}" target="_blank" rel="noopener">${l.label} <span>↗</span></a>`).join('')}</div>`:''}</div><div class="cs-meta">${metaRows}</div></section><section class="cs-preview-hub"><div class="cs-preview-head"><span class="eyebrow">PROJECT SNAPSHOT</span><div class="cs-preview-jumps">${[...secs.map(x=>({id:x.id,label:x.label})),...(blocks.length?[{id:'work',label:'Visual work'}]:[])].map(x=>`<button type="button" data-jump="${x.id}">${x.label}<span>↘</span></button>`).join('')}</div></div><div class="cs-preview-media">${p.video?`<video src="${p.video}" ${p.poster?`poster="${p.poster}"`:''} controls playsinline preload="metadata"></video>`:`<div class="cs-video-placeholder" style="--cg:${p.glow}"><span class="cs-playmark">▶</span><div><b>Project film / prototype walkthrough</b><small>30–40 sec · Add a real video when available</small></div></div>`}</div><div class="cs-preview-foot"><span>OVERVIEW</span><p>${p.desc}</p><button type="button" class="cs-detail-toggle" data-details>Explore project details <span>＋</span></button></div><details class="cs-details"><summary>Project profile &amp; context <span>＋</span></summary><div class="cs-details-grid">${metaRows}<div><span>Challenge</span><b>${p.challenge||'Add project context'}</b></div><div><span>Approach</span><b>${p.solution||'Add design approach'}</b></div>${p.insight?`<div><span>Research / insight</span><b>${p.insight}</b></div>`:''}${p.decision?`<div><span>Key decision</span><b>${p.decision}</b></div>`:''}</div></details></section><div class="cs-stage"><div class="cs-stage-visual">${stage}<div class="cs-stage-caption"><span>PROJECT VISUAL</span><b>${p.name}</b></div></div></div><div class="cs-body"><aside class="cs-side"><nav>${secs.map((x,i)=>`<a href="#cs-${x.id}" data-s="${x.id}"><span>${pad(i)}</span>${x.label}</a>`).join('')}${navWork}</nav><a class="cs-contact" href="#contact" onclick="closeCase()">Discuss a similar challenge ↗</a></aside><div class="cs-main">${secs.map((x,i)=>`<section class="cs-sec" id="cs-${x.id}"><div class="cs-sec-head"><span>${pad(i)}</span>${x.label}</div><h2>${x.title}</h2>${x.html}</section>`).join('')}</div></div>${work}<button class="cs-next" data-next="${(csCur+1)%n}"><span>Next project · ${pad((csCur+1)%n)}</span><b>${next.name}</b><i>→</i></button>`;
+document.getElementById('csCount').textContent=pad(csCur)+' / '+pad(n-1);document.getElementById('csName').textContent=p.name;
+const wasOpen=caseModal.classList.contains('open');
+sh.style.setProperty('--ox',(ev&&ev.clientX!=null?ev.clientX:innerWidth/2)+'px');sh.style.setProperty('--oy',(ev&&ev.clientY!=null?ev.clientY:innerHeight/2)+'px');
+if(wasOpen){sh.classList.remove('swap');void sh.offsetWidth;sh.classList.add('swap')}else sh.classList.remove('swap');
+if(!wasOpen)csOpener=document.activeElement;caseModal.classList.add('open');caseModal.setAttribute('aria-hidden','false');document.body.classList.add('lock');sh.scrollTop=0;
+if(fromHash!==true){const hh='#project-'+p.id;if(location.hash!==hh){if(wasOpen||window.csPushed)history.replaceState(null,'',hh);else{history.pushState(null,'',hh);window.csPushed=true}}}
+if(!wasOpen)setTimeout(()=>document.getElementById('caseClose').focus({preventScroll:true}),120);
+const links=[...caseContent.querySelectorAll('.cs-side nav a')];links.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById('cs-'+a.dataset.s).scrollIntoView({behavior:'smooth',block:'start'})}));
+caseContent.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.jump;const target=id==='work'?document.getElementById('cs-work'):document.getElementById('cs-'+id);if(target)target.scrollIntoView({behavior:'smooth',block:'start'})}));const detailBtn=caseContent.querySelector('[data-details]');if(detailBtn)detailBtn.addEventListener('click',()=>{const d=caseContent.querySelector('.cs-details');d.open=!d.open;d.scrollIntoView({behavior:'smooth',block:'nearest'})});
+if(window.csSpy)window.csSpy.disconnect();window.csSpy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){links.forEach(l=>l.classList.toggle('on','cs-'+l.dataset.s===en.target.id))}}),{root:sh,rootMargin:'-20% 0px -65% 0px'});caseContent.querySelectorAll('.cs-sec,.cs-work').forEach(x=>window.csSpy.observe(x));
+if(window.csIo)window.csIo.disconnect();window.csIo=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');window.csIo.unobserve(en.target)}}),{root:sh,rootMargin:'0px 0px -8% 0px'});caseContent.querySelectorAll('.cs-b').forEach(x=>window.csIo.observe(x));
+caseContent.querySelector('.cs-next').addEventListener('click',()=>openCase(next));
+}
+document.getElementById('csPrev').addEventListener('click',()=>csGo(-1));document.getElementById('csNext').addEventListener('click',()=>csGo(1));
+function closeCase(fromHash){const v=caseModal.querySelector('video');if(v)v.pause();const pushed=window.csPushed;window.csPushed=false;if(fromHash!==true&&location.hash.indexOf('#project-')===0){if(pushed)history.back();else history.replaceState(null,'',location.pathname+location.search+'#projects')}if(csOpener&&csOpener.focus&&caseModal.classList.contains('open')){try{csOpener.focus({preventScroll:true})}catch(e){}}caseModal.classList.remove('open');caseModal.setAttribute('aria-hidden','true');document.body.classList.remove('lock')};window.closeCase=closeCase;grid.addEventListener('click',e=>{const c=e.target.closest('.project-card');if(c)openCase(projects.find(p=>p.id===c.dataset.id),e)});document.getElementById('caseClose').addEventListener('click',closeCase);document.getElementById('modalBackdrop').addEventListener('click',closeCase);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCase()});
+const filtersEl=document.getElementById('filters'),emptyEl=document.createElement('div');emptyEl.className='empty-state';emptyEl.hidden=true;emptyEl.textContent='More work in this area is on the way.';grid.after(emptyEl);
+const pad2=n=>String(n).padStart(2,'0');
+filtersEl.innerHTML=`<button class="filter active" data-filter="all" aria-pressed="true">All work <span>${pad2(projects.length)}</span></button>`+Object.keys(DISC).map(k=>`<button class="filter" data-filter="${k}" aria-pressed="false">${DISC[k]} <span>${pad2(projects.filter(p=>p.disc.includes(k)).length)}</span></button>`).join('');
+function applyFilter(f){let n=0;document.querySelectorAll('.project-card').forEach(c=>{const ok=f==='all'||c.dataset.tags.split(' ').includes(f);c.classList.toggle('out',!ok);if(ok)n++});emptyEl.hidden=n>0}
+filtersEl.addEventListener('click',e=>{const b=e.target.closest('.filter');if(!b)return;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));applyFilter(b.dataset.filter)});
+function enter(){}
+const menu=document.querySelector('.topbar nav');document.getElementById('menuBtn').addEventListener('click',()=>menu.classList.toggle('open'));menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('open')));
+const progress=document.getElementById('progress');window.addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?scrollY/max*100:0)+'%'});
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+const cf=document.getElementById('contactForm');if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const subject=encodeURIComponent(`Portfolio inquiry — ${fd.get('type')}`);const body=encodeURIComponent(`Name: ${fd.get('name')}\nEmail: ${fd.get('email')}\nProject type: ${fd.get('type')}\n\n${fd.get('message')}`);window.location.href=`mailto:your.email@example.com?subject=${subject}&body=${body}`});
+// Added Atlas + hidden discovery + interactive UI lab
+const atlas=document.querySelector('.atlas-stage');if(atlas)atlas.addEventListener('click',e=>{const node=e.target.closest('.atlas-node');if(!node)return;const project=projects.find(p=>p.id===node.dataset.project);if(project)openCase(project,e)});
+const secretSignal=document.getElementById('secretSignal'),secretMessage=document.getElementById('secretMessage');if(secretSignal&&secretMessage)secretSignal.addEventListener('click',()=>secretMessage.classList.toggle('show'));
+const labNotes={overview:'A clear overview puts the most important information first, without making users search for it.',activity:'A focused activity list makes recent actions easy to scan and gives users context without clutter.'};document.querySelectorAll('.lab-tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.lab-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const mode=btn.dataset.lab;document.getElementById('labNote').textContent=labNotes[mode];document.getElementById('labListTitle').textContent=mode==='activity'?'Activity view':'Recent activity';document.querySelector('.lab-quick').style.opacity=mode==='activity'?'.45':'1';document.querySelector('.lab-quick').style.pointerEvents=mode==='activity'?'none':'auto';}));
+let balanceVisible=true;const balanceToggle=document.getElementById('balanceToggle');if(balanceToggle)balanceToggle.addEventListener('click',()=>{balanceVisible=!balanceVisible;document.getElementById('balanceValue').textContent=balanceVisible?'EGP 24,850.00':'••••••••';balanceToggle.textContent=balanceVisible?'◉':'◎'});
 
-    // ---------------------------------------------------------
-    // Fast start: no blocking preloader, no particles, no audio,
-    // no custom cursor, no magnetic effects on touch devices.
-    // ---------------------------------------------------------
+// Round 2: reveal-on-scroll for every section block
+(function(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.section-head,.cap-list article,.timeline-item,.about-copy,.about-visual,.lab-shell,.atlas-stage,.contact-left,.contact-form,.closing>*:not(.closing-orb)').forEach((el,i)=>{el.classList.add('reveal');io.observe(el)})})();
 
-    function updateProgress(index, total = pages.length) {
-        if (!progressBar || total < 2) return;
-        const percent = Math.max(0, Math.min(100, (index / (total - 1)) * 100));
-        progressBar.style.width = `${percent}%`;
-        if (currentPageEl) currentPageEl.textContent = index + 1;
-        if (totalPageEl) totalPageEl.textContent = total;
-    }
+// Premium motion layer: cursor, magnetic buttons, hero parallax, card glow
+(function(){
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!fine||calm)return;
+const cur=document.createElement('div');cur.className='cursor';document.body.appendChild(cur);
+let x=innerWidth/2,y=innerHeight/2,cx=x,cy=y;
+addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;cur.classList.add('on')});
+document.addEventListener('mouseleave',()=>cur.classList.remove('on'));
+(function loop(){cx+=(x-cx)*.18;cy+=(y-cy)*.18;cur.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)})();
+document.addEventListener('mouseover',e=>{const c=e.target.closest('.project-card,.reel-tile');cur.classList.toggle('view',!!c);cur.textContent=c?'OPEN ↗':''});
+document.querySelectorAll('.gold-btn,.nav-cta').forEach(b=>{b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.22}px ${(e.clientY-r.top-r.height/2)*.35}px`});b.addEventListener('mouseleave',()=>b.style.translate='')});
+const hero=document.querySelector('.hero');
+if(hero)hero.addEventListener('mousemove',e=>{const px=(e.clientX/innerWidth-.5),py=(e.clientY/innerHeight-.5);hero.style.setProperty('--wx',(-px*18)+'px');hero.style.setProperty('--wy',(-py*12)+'px');hero.style.setProperty('--gx',(px*34)+'px');hero.style.setProperty('--gy',(py*22)+'px')});
+document.querySelectorAll('.project-card').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height,v=c.querySelector('.project-visual');v.style.setProperty('--mx',px*100+'%');v.style.setProperty('--my',py*100+'%');v.style.setProperty('--tx',(px-.5)*-22+'px');v.style.setProperty('--ty',(py-.5)*-16+'px')});c.addEventListener('mouseleave',()=>{const v=c.querySelector('.project-visual');['--tx','--ty'].forEach(k=>v.style.removeProperty(k))})});
+})();
 
-    if (isMobile) {
-        // Mobile is a normal, accessible scrolling portfolio.
-        // This avoids the expensive/awkward flipbook interaction on phones.
-        document.body.classList.add("mobile-mode");
-        updateProgress(0);
+// Hover video on cards (loads only on first hover)
+document.querySelectorAll('.project-card').forEach(c=>{const v=c.querySelector('.hover-video');if(!v)return;c.addEventListener('mouseenter',()=>{if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{});v.classList.add('on')});c.addEventListener('mouseleave',()=>{v.pause();v.classList.remove('on')})});
+// Lightbox for gallery images
+(function(){const lb=document.getElementById('lightbox'),img=document.getElementById('lbImg');let list=[],i=0;
+function show(n){i=(n+list.length)%list.length;img.src=list[i].src;img.alt=list[i].alt}
+function open(n){lb.classList.add('open');lb.setAttribute('aria-hidden','false');show(n)}
+function close(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true')}
+caseContent.addEventListener('click',e=>{const t=e.target.closest('img[data-zoom]');if(!t)return;list=[...caseContent.querySelectorAll('img[data-zoom]')];open(list.indexOf(t))});caseContent.addEventListener('input',e=>{const r=e.target.closest('.b-compare input');if(r)r.parentElement.style.setProperty('--x',r.value+'%')});
+(function(){let d=null;caseContent.addEventListener('pointerdown',e=>{const s=e.target.closest('.b-phones .strip');if(!s)return;d={s,x:e.clientX,l:s.scrollLeft};s.classList.add('drag')});addEventListener('pointermove',e=>{if(d)d.s.scrollLeft=d.l-(e.clientX-d.x)});addEventListener('pointerup',()=>{if(d)d.s.classList.remove('drag');d=null})})();
+document.getElementById('lbClose').addEventListener('click',close);document.getElementById('lbPrev').addEventListener('click',()=>show(i-1));document.getElementById('lbNext').addEventListener('click',()=>show(i+1));lb.addEventListener('click',e=>{if(e.target===lb)close()});
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape'){e.stopImmediatePropagation();close()}if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)},true)})();
 
-        const observer = new IntersectionObserver((entries) => {
-            const visible = entries
-                .filter(entry => entry.isIntersecting)
-                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+document.getElementById('themeToggle').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='ink'?'paper':'ink';r.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='ink'?'#0b1418':'#f1eee7'});
+(function(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=document.documentElement.dataset.theme==='ink'?'#0b1418':'#f1eee7'})();
 
-            if (visible) {
-                const index = pages.indexOf(visible.target);
-                if (index >= 0) {
-                    updateProgress(index);
-                    visible.target.classList.add("is-active");
-                }
-            }
-        }, {
-            root: null,
-            threshold: [0.25, 0.5, 0.75]
-        });
+// ===== Round 5: deep links, keyboard, swipe, focus, filter motion, site settings =====
+(function(){
+const modal=caseModal,lb=document.getElementById('lightbox');
+function syncHash(){const m=location.hash.match(/^#project-(.+)$/),open=modal.classList.contains('open');if(m){const p=projects.find(x=>x.id===m[1]);if(p&&(!open||projects[csCur]!==p))openCase(p,null,true)}else if(open)closeCase(true)}
+addEventListener('popstate',syncHash);addEventListener('hashchange',syncHash);
+if(location.hash.indexOf('#project-')===0){syncHash();if(typeof enter==='function')enter()}
+// keyboard: arrows switch project, Tab stays inside the open dialog
+document.addEventListener('keydown',e=>{const lbOpen=lb.classList.contains('open'),open=modal.classList.contains('open');
+if(e.key==='Tab'&&(open||lbOpen)){const box=lbOpen?lb:modal,f=[...box.querySelectorAll('a[href],button:not([disabled]),input,video[controls],[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null||x===document.activeElement);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&(document.activeElement===first||!box.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!box.contains(document.activeElement))){e.preventDefault();first.focus()}}return}
+if(!open||lbOpen)return;if(e.target.matches&&e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight')csGo(1);if(e.key==='ArrowLeft')csGo(-1)});
+// swipe between projects on touch screens
+let tx=0,ty=0,tt=null;const shell=modal.querySelector('.cs-shell');
+shell.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=e.target},{passive:true});
+shell.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>90&&Math.abs(dx)>2*Math.abs(dy)&&!(tt&&tt.closest&&tt.closest('.b-phones,.b-compare,video,input')))csGo(dx<0?1:-1)},{passive:true});
+// cards and reel tiles open with Enter / Space
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.project-card,.reel-tile')){e.preventDefault();const r=e.target.getBoundingClientRect();openCase(projects.find(p=>p.id===e.target.dataset.id),{clientX:r.left+r.width/2,clientY:r.top+r.height/2})}});
+// filters: staggered re-entry + aria-pressed
+filtersEl.addEventListener('click',e=>{const b=e.target.closest('.filter');if(!b)return;document.querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',x===b));let k=0;document.querySelectorAll('.project-card').forEach(c=>{if(!c.classList.contains('out'))c.style.animationDelay=(k++*70)+'ms'});grid.classList.remove('refilter');void grid.offsetWidth;grid.classList.add('refilter')});
+// ===== apply site settings =====
+const q=(sel,f)=>document.querySelectorAll(sel).forEach(f);
+if(site.email)q('a[href^="mailto:"]',a=>a.href='mailto:'+site.email);
+if(site.mainSite)q('a[href="https://your-site.com"]',a=>a.href=site.mainSite);
+const row=document.querySelector('.cta-row');
+if(row){const add=(t,u,dl)=>{const a=document.createElement('a');a.className='cta-link';a.href=u;a.textContent=t+' ↗';if(dl)a.setAttribute('download','');else{a.target='_blank';a.rel='noopener'}row.appendChild(a)};if(site.linkedin)add('LinkedIn',site.linkedin);if(site.behance)add('Behance',site.behance);if(site.cv)add('Download CV',site.cv,true)}
+const hc=document.querySelector('.hero-content');
 
-        pages.forEach(page => observer.observe(page));
+if(hc&&site.now){const n=document.createElement('p');n.className='now';n.innerHTML='<b>Now</b> '+site.now;hc.appendChild(n)}
+if(site.testimonials&&site.testimonials.length){const sec=document.createElement('section');sec.className='proof section';sec.innerHTML='<span class="eyebrow">KIND WORDS</span><div class="proof-grid">'+site.testimonials.map(t=>`<figure><blockquote>“${t.quote}”</blockquote><figcaption><b>${t.name}</b>${t.role?`<span>${t.role}</span>`:''}</figcaption></figure>`).join('')+'</div>';const cta=document.querySelector('.contact-cta');if(cta)cta.before(sec)}
+if(site.analytics&&site.analytics.domain){const a=document.createElement('script');a.defer=true;a.dataset.domain=site.analytics.domain;a.src='https://plausible.io/js/script.js';document.head.appendChild(a)}
+})();
 
-        // Smoothly reveal the first screen without a long preloader.
-        if (!reduceMotion) {
-            requestAnimationFrame(() => pages[0]?.classList.add("is-active"));
-        }
+// embed device switcher + project reading progress
+caseContent.addEventListener('click',e=>{const b=e.target.closest('.eb-dev button');if(!b)return;const f=b.closest('.b-embed');f.querySelectorAll('.eb-dev button').forEach(x=>x.classList.toggle('on',x===b));f.querySelector('iframe').style.width=b.dataset.w});
+(function(){const sh=caseModal.querySelector('.cs-shell'),pr=document.getElementById('csProg');sh.addEventListener('scroll',()=>{const m=sh.scrollHeight-sh.clientHeight;pr.style.transform='scaleX('+(m>0?sh.scrollTop/m:0)+')'},{passive:true})})();
 
-        return;
-    }
+// ===== Round 7: info card (photo + live clock) and one-by-one project showcase =====
+if(location.search.includes('demo')){site.location='Cairo';site.timezone='Africa/Cairo';site.experience='Sample: your real years';site.available=true;site.productsShipped='Sample: a real number';site.whatsapp='201000000000';site.socials=[{label:'GitHub',url:'#'}];site.certificates=[{title:'Sample certificate one',issuer:'Issuer',date:'2025'},{title:'Sample certificate two',issuer:'Issuer',date:'2025'},{title:'Sample certificate three',issuer:'Issuer',date:'2026'}];site.photo=site.photo||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#16475c"/><circle cx="300" cy="235" r="105" fill="#e5a653" opacity=".85"/><path d="M110 600c10-170 90-250 190-250s180 80 190 250z" fill="#e5a653" opacity=".85"/><text x="300" y="560" fill="#fff" fill-opacity=".8" font-family="sans-serif" font-size="30" text-anchor="middle">Your photo here</text></svg>')}
+(function(){
+const hero=document.querySelector('.hero');
+if(hero){const rows=[['Role','UX Researcher &amp; Product Designer']];if(site.handle)rows.push(['Handle',site.handle]);if(site.productsShipped)rows.push(['Products shipped',site.productsShipped]);if(site.experience)rows.push(['Experience',site.experience]);if(site.location)rows.push(['Based in',site.location]);if(site.timezone&&site.location)rows.push(['Local time','<span id="liveClock">--:--:--</span>']);if(site.available)rows.push(['Status','<i class="dot"></i>'+site.availableText]);
+{const card=document.createElement('aside');card.className='about-card';card.innerHTML=`<dl>${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>`;(document.getElementById('aboutFacts')||hero).appendChild(card);
+if(site.timezone&&site.location){const f=new Intl.DateTimeFormat('en-GB',{timeZone:site.timezone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});const t=()=>{const c=document.getElementById('liveClock');if(c)c.textContent=f.format(new Date())};t();setInterval(t,1000)}
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)card.addEventListener('mousemove',e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.setProperty('--ry',(x*8)+'deg');card.style.setProperty('--rx',(-y*8)+'deg')}),card.addEventListener('mouseleave',()=>{card.style.setProperty('--ry','0deg');card.style.setProperty('--rx','0deg')})}}
+// showcase: one project at a time with a counter
+let mode='stack';
+const bar=document.createElement('div');bar.className='sc-bar';bar.innerHTML='<div class="sc-count"><span class="sc-cur"><b>01</b></span><span class="sc-sep">/</span><span class="sc-tot">05</span></div><div class="sc-list"></div><div class="sc-arrows"><button class="sc-prev" aria-label="Previous project">←</button><button class="sc-next" aria-label="Next project">→</button></div>';grid.before(bar);
+let idx=0,dir=1;const vis=()=>[...grid.querySelectorAll('.project-card')].filter(c=>!c.classList.contains('out'));
+function render(anim){const v=vis();bar.hidden=mode!=='one'||!v.length;if(mode!=='one'||!v.length)return;idx=Math.max(0,Math.min(idx,v.length-1));grid.querySelectorAll('.project-card').forEach(c=>c.classList.remove('is-active','enter-l','enter-r'));const a=v[idx];a.classList.add('is-active');if(anim){void a.offsetWidth;a.classList.add(dir>0?'enter-r':'enter-l')}
+bar.querySelector('.sc-cur').innerHTML=`<b class="${dir>0?'up':'down'}">${pad2(idx+1)}</b>`;bar.querySelector('.sc-tot').textContent=pad2(v.length);bar.querySelector('.sc-list').innerHTML=v.map((c,i)=>`<button class="${i===idx?'on':''}" data-i="${i}">${c.querySelector('h3').textContent}</button>`).join('')}
+function go(d){const n=vis().length;if(mode!=='one'||n<2)return;dir=d;idx=(idx+d+n)%n;render(true)}
+bar.querySelector('.sc-prev').addEventListener('click',()=>go(-1));bar.querySelector('.sc-next').addEventListener('click',()=>go(1));
+bar.querySelector('.sc-list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;dir=i>=idx?1:-1;idx=i;render(true)});
+filtersEl.addEventListener('click',e=>{if(!e.target.closest('.filter'))return;idx=0;dir=1;if(mode==='one')render(true)});
+document.addEventListener('keydown',e=>{if((e.key!=='ArrowRight'&&e.key!=='ArrowLeft')||caseModal.classList.contains('open')||document.getElementById('lightbox').classList.contains('open'))return;if(e.target.matches&&e.target.matches('input,textarea,select'))return;const r=document.getElementById('projects').getBoundingClientRect();if(r.top<innerHeight*.5&&r.bottom>innerHeight*.4)go(e.key==='ArrowRight'?1:-1)});
+let sx=0,sy=0;grid.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});grid.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy))go(dx<0?1:-1)},{passive:true});
+const vt=document.createElement('div');vt.className='view-toggle';vt.setAttribute('role','group');vt.setAttribute('aria-label','Project layout');vt.innerHTML='<button data-m="stack" class="on" aria-pressed="true">All</button><button data-m="one" aria-pressed="false">One by one</button>';filtersEl.appendChild(vt);
+function setMode(m){mode=m;const one=m==='one';grid.classList.toggle('showcase',one);if(one){grid.querySelectorAll('.reveal').forEach(c=>c.classList.remove('reveal','visible'));grid.querySelectorAll('.project-card').forEach(c=>c.style.removeProperty('animation-delay'));render(true)}else{bar.hidden=true;grid.querySelectorAll('.project-card').forEach(c=>c.classList.remove('is-active','enter-l','enter-r'))}vt.querySelectorAll('button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+vt.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==mode)setMode(b.dataset.m)});
+bar.hidden=true;setMode('one');
+})();
 
-    // ---------------------------------------------------------
-    // Desktop: load PageFlip only when it is actually needed.
-    // Mobile never downloads the library.
-    // ---------------------------------------------------------
-    function loadPageFlipLibrary() {
-        return new Promise((resolve, reject) => {
-            if (window.St?.PageFlip) {
-                resolve();
-                return;
-            }
+// ===== UXperia company layer =====
+(function(){
+const q=x=>document.querySelector(x),pad=n=>String(n).padStart(2,'0'),name=site.company||'UXperia';
+const v=q('#coVisual');if(v){v.innerHTML=site.photo?`<img class="co-ph" src="${site.photo}" alt="${name}" onerror="this.remove()">`:`<img class="mark" src="assets/logo.png" alt="${name}">`}
+const mt=q('#coMarquee');if(mt){const one=`<span class="ticker-word">${name.toUpperCase()}</span><b class="ticker-mark">✳</b><span class="ticker-note">RESEARCH · DESIGN · PRODUCT</span>`.repeat(4);mt.innerHTML=`<div class="ticker-line">${one}${one}</div>`}
+const row=q('.cta-row');if(row){if(site.handle){const s=document.createElement('span');s.className='cta-link';s.textContent=site.handle;row.appendChild(s)}if(site.whatsapp){const a=document.createElement('a');a.className='cta-link';a.href='https://wa.me/'+site.whatsapp.replace(/\D/g,'');a.target='_blank';a.rel='noopener';a.textContent='WhatsApp ↗';row.appendChild(a)}
+if(site.phone){const a=document.createElement('a');a.className='cta-link';a.href='tel:'+site.phone.replace(/[^\d+]/g,'');a.textContent=site.phone;row.appendChild(a)}
+(site.socials||[]).forEach(o=>{const a=document.createElement('a');a.className='cta-link';a.href=o.url;a.target='_blank';a.rel='noopener';a.textContent=o.label+' ↗';row.appendChild(a)})}
+const certs=site.certificates||[],cs=q('#certs');
+if(cs&&certs.length){cs.hidden=false;const pl=q('.pill-nav [data-s=certs]');if(pl)pl.hidden=false;cs.innerHTML=`<span class="eyebrow">CERTIFICATES</span><h2>Certificates &amp;<br><em>learning.</em></h2><ol class="cert-list">${certs.map((c,i)=>`<li data-img="${c.image||''}"><span>${pad(i+1)}</span><b>${c.title}</b><small>${[c.issuer,c.date].filter(Boolean).join(' · ')}</small></li>`).join('')}</ol><img class="cert-preview" alt="">`;
+const pv=cs.querySelector('.cert-preview'),ol=cs.querySelector('.cert-list');ol.addEventListener('mousemove',e=>{const li=e.target.closest('li');if(!li||!li.dataset.img){pv.classList.remove('on');return}pv.src=li.dataset.img;pv.style.transform=`translate(${e.clientX+24}px,${e.clientY-120}px)`;pv.classList.add('on')});ol.addEventListener('mouseleave',()=>pv.classList.remove('on'))}
+// footer: location + live clock
+const fl=q('#coFootLoc');if(fl&&site.location){const t=site.timezone?new Intl.DateTimeFormat('en-GB',{timeZone:site.timezone,hour:'2-digit',minute:'2-digit',hour12:false}):null;const set=()=>fl.innerHTML=`BASED IN ${site.location.toUpperCase()} · WORKING GLOBALLY${t?' ('+t.format(new Date())+')':''}${site.available?' · '+site.availableText.toUpperCase():''}`;set();if(t)setInterval(set,30000)}
+// bottom pill nav: highlight the section in view
+const links=[...document.querySelectorAll('.pill-nav a')],io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.dataset.s===en.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+['home','about','process','journey','projects','certs','contact'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});
+})();
 
-            const script = document.createElement("script");
-            script.src = "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js";
-            script.async = true;
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.appendChild(script);
-        });
-    }
-
-    loadPageFlipLibrary()
-        .then(() => {
-            if (!window.St?.PageFlip || !book) throw new Error("PageFlip unavailable");
-
-            const pageFlip = new St.PageFlip(book, {
-                width: 450,
-                height: 600,
-                size: "fixed",
-                minWidth: 320,
-                maxWidth: 600,
-                minHeight: 440,
-                maxHeight: 800,
-                drawShadow: true,
-                showCover: true,
-                usePortrait: false,
-                mobileScrollSupport: false,
-                maxShadowOpacity: 0.35,
-                flippingTime: reduceMotion ? 0 : 650
-            });
-
-            pageFlip.loadFromHTML(pages);
-            updateProgress(0, pageFlip.getPageCount());
-
-            pageFlip.on("flip", (event) => {
-                const index = Number(event.data) || 0;
-                updateProgress(index, pageFlip.getPageCount());
-
-                pages.forEach((page, i) => {
-                    page.classList.toggle("is-active", i === index || i === index + 1);
-                });
-            });
-
-            prevBtn?.addEventListener("click", () => pageFlip.flipPrev());
-            nextBtn?.addEventListener("click", () => pageFlip.flipNext());
-
-            document.getElementById("restartBtn")?.addEventListener("click", () => {
-                pageFlip.turnToPage(0);
-            });
-
-            pages[0]?.classList.add("is-active");
-        })
-        .catch(() => {
-            // Graceful fallback if CDN is unavailable:
-            // turn the desktop book into a normal vertical page stack.
-            document.body.classList.add("fallback-mode");
-            book?.classList.add("fallback-book");
-            pages.forEach(page => page.classList.add("is-active"));
-            if (prevBtn?.parentElement) prevBtn.parentElement.style.display = "none";
-            updateProgress(0);
-        });
-
-    // Keep keyboard navigation useful on desktop.
-    document.addEventListener("keydown", (event) => {
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-        if (!window.St?.PageFlip) return;
-        // PageFlip owns keyboard interaction when initialized.
-    });
-});
+// V6 floating design tools panel
+(()=>{const wrap=document.getElementById('designOrbit'),btn=document.getElementById('orbitTrigger'),panel=document.getElementById('orbitPanel'),close=document.getElementById('orbitClose');if(!wrap||!btn||!panel)return;const toggle=(v)=>{const open=typeof v==='boolean'?v:!wrap.classList.contains('open');wrap.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));panel.setAttribute('aria-hidden',String(!open));};btn.addEventListener('click',()=>toggle());if(close)close.addEventListener('click',()=>toggle(false));document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});document.addEventListener('click',e=>{if(wrap.classList.contains('open')&&!wrap.contains(e.target))toggle(false)});})();
