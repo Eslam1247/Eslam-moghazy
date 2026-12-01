@@ -44,3 +44,7 @@ Al-Adl was renamed Al-Mizan (الميزان) with a new logo painted into the he
 
 ### V18: home polish
 `v18.js` / `v18.css`: readable two-word hero name, "Contact me" button (and "Download CV" once `site.cv` is set), animated trust strip (numbers computed from your real projects + `site.experience`), project cards with problem → result on hover and a light spotlight, magnetic buttons, and the TOOLS button turned into "FIND ME" with your real links (it used to link to generic tool home pages).
+
+### V19: phone layout
+`v19.css` / `v19.js`: phone hero now follows the desktop one (portrait + big name + short copy + buttons), project cards show the image on top and text on a solid panel, dock fits the screen, FIND ME is a small round button above it, Theme is a small round icon.
+- v19 update: bottom tab bar hidden on phones (menu is the hamburger), theme icon spaced from the menu icon.

@@ -1,0 +1,40 @@
+/* V19: phone layout (<=800px): hero like the desktop one, readable cards, tidy dock / buttons */
+.v19-name{display:none}
+@media(max-width:800px){
+ /* HERO: portrait on top, big name over its lower edge, short copy and buttons below */
+ html body .co-hero.m-hero{padding:0 20px!important;min-height:100svh!important;height:auto!important;display:block;overflow:hidden;position:relative}
+ html body .m-hero .co-grid{position:relative;display:flex!important;flex-direction:column;justify-content:flex-end;min-height:100svh;padding:0!important;gap:0!important}
+ html body .m-hero .co-visual{position:absolute!important;top:60px!important;left:-20px!important;width:calc(100% + 40px)!important;height:64svh!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;z-index:0;display:block!important}
+ html body .m-hero .co-visual img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover;object-position:50% 14%;border-radius:0!important;-webkit-mask-image:linear-gradient(#000 52%,transparent 96%);mask-image:linear-gradient(#000 52%,transparent 96%)}
+ html body .m-hero .hero-content{position:relative!important;z-index:2;padding:0 20px calc(36px + env(safe-area-inset-bottom))!important;margin:0!important}
+ html body .m-hero h1.sr{position:absolute!important;width:1px!important;height:1px!important;clip:rect(0 0 0 0)!important;overflow:hidden!important;margin:0!important;white-space:nowrap!important}
+ html body .m-hero .eyebrow{display:none!important}
+ .v19-name{display:block;margin:0 0 14px;font:600 clamp(50px,18.6vw,96px)/.9 Manrope,Inter,system-ui,sans-serif;letter-spacing:-.045em;color:var(--ink);text-shadow:0 4px 30px rgba(2,7,17,.7)}
+ .v19-name span{display:block}.v19-name .d{color:var(--accent)}
+ html body .m-hero .hero-copy{font-size:15px!important;line-height:1.5!important;max-width:34ch!important;color:var(--ink2)!important;margin:0 0 18px!important}
+ html body .m-hero .hero-actions{margin:0!important;gap:10px}
+ .gold-btn,.v18-ghost{padding:14px 20px!important;font-size:14px!important}
+
+ /* PROJECT CARDS: image on top, text on a solid panel below */
+ html body .project-card{display:flex!important;flex-direction:column;height:auto!important;min-height:0!important}
+ html body .project-card .project-visual{position:relative!important;inset:auto!important;width:100%;height:230px;flex:0 0 auto}
+ html body .project-card .project-visual .cover-wrap,html body .project-card .project-visual .cover{position:absolute;inset:0}
+ html body .project-card .cover{object-position:top center}
+ html body .project-card .project-info{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;padding:18px 18px 20px!important;background:var(--card,#0a1a28);display:flex;flex-direction:column;gap:6px}
+ html body .project-card .project-info h3{font-size:clamp(30px,9vw,40px)!important}
+ html body .project-card .project-info p{font-size:14px!important;line-height:1.45!important;margin:0}
+ html body .project-card .v18-pr{display:none!important}
+ html body .project-card .project-arrow{position:absolute!important;right:16px;top:-22px;background:var(--accent);border-color:var(--accent)!important;color:#111!important;width:44px;height:44px}
+ html body .project-card:before{top:16px;left:18px}
+
+ /* DOCK + floating buttons */
+ html body .pill-nav{display:none!important}
+ html body .pill-nav-old{left:12px!important;right:12px!important;width:auto!important;max-width:none!important;transform:none!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;justify-content:space-between;padding:5px!important}
+ html body .pill-nav a{flex:1 1 0;text-align:center;padding:11px 4px!important;font-size:13px!important}
+ html body .design-orbit{right:14px!important;bottom:calc(18px + env(safe-area-inset-bottom))!important}
+ html body .orbit-trigger{width:48px!important;height:48px!important}
+ html body .orbit-trigger .orbit-label{display:none}
+ html body .orbit-trigger .orbit-glyph{font-size:22px}
+ html body .theme-toggle{top:14px!important;right:86px!important;width:36px;height:36px;padding:0!important;display:grid;place-items:center;font-size:20px!important;line-height:1;color:#0b0b0b}
+ html body .theme-toggle span{display:none}
+}
